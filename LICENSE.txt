@@ -1,0 +1,54 @@
+
+Licenza d’Uso Proprietaria / Proprietary Use License
+
+Copyright (c) 2025 Leonardo Cusin
+
+Tutti i diritti riservati / All rights reserved.
+
+
+=======================
+VERSIONE ITALIANA
+=======================
+
+Il presente software (codice sorgente, file e contenuti associati) è concesso in licenza solo per l’uso come sito web visitabile dagli utenti finali.  
+Non è permesso copiare, modificare, distribuire, vendere o utilizzare il codice sorgente in alcun modo senza l’autorizzazione scritta dell’autore.
+
+È vietato:
+- Copiare parzialmente o integralmente il codice sorgente.
+- Modificare il codice sorgente.
+- Redistribuire o rivendere il codice sorgente a terzi.
+
+Uso consentito:
+- Visitare ed interagire con il sito nella sua forma pubblica online.
+
+Cessione dei diritti:
+L’autore concede la possibilità di acquistare il codice sorgente con tutti i diritti di utilizzo, modifica e distribuzione al prezzo di 5€ (cinque euro).  
+L’acquisto deve essere concordato direttamente con l’autore.
+
+Per informazioni o per acquistare la licenza completa contattare: leonardo.cusin07@gmail.com .
+
+
+=======================
+ENGLISH VERSION
+=======================
+
+This software (source code, files, and related content) is licensed only for use as a publicly accessible website for end users.  
+Copying, modifying, distributing, selling, or otherwise using the source code in any way without the author’s written permission is strictly prohibited.
+
+Not allowed:
+- Partial or full copying of the source code.
+- Modifying the source code.
+- Redistributing or reselling the source code to third parties.
+
+Allowed use:
+- Visiting and interacting with the website in its public online form.
+
+Transfer of rights:
+The author offers the possibility to purchase the source code with full rights of use, modification, and distribution for the price of €5 (five euros).  
+The purchase must be arranged directly with the author.
+
+For inquiries or to purchase the full license, please contact: leonardo.cusin07@gmail.com .
+
+======================
+
+29/08/2025

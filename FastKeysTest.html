@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fast Typing Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #eeeeee;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Georgia', 'Times New Roman', serif;
+        }
+        
+        #start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100%;
+        }
+        
+        #username-input {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            padding: 15px;
+            font-size: 1.5rem;
+            border: 2px solid #c0c0c0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            width: 300px;
+        }
+        
+        #difficulty-select {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 12px;
+            font-size: 1.2rem;
+            border: 2px solid #c0c0c0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            width: 250px;
+            background-color: white;
+            cursor: pointer;
+        }
+        
+        #start-button, #leaderboard-button {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #c0c0c0;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px;
+        }
+        
+        #start-button:hover, #leaderboard-button:hover {
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+			background-color: #ffffff;
+			color: #222222;
+			transition: background-color 0.2s linear, color 0.2s linear;
+        }
+        
+        #start-button:focus, #leaderboard-button:focus {
+			outline: 3px solid #222222;
+            outline-offset: 2px;
+			background-color: #ffffff;
+			color: #222222;
+			transition: background-color 0.2s linear, color 0.2s linear;
+        }
+        
+        #game-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100vh;
+            position: relative;
+        }
+        
+        #timer-bar {
+            width: 50vw;
+            height: 10px;
+            background-color: #4CAF50;
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 5px;
+            transition: width 0.01s linear;
+        }
+        
+        #letters-container {
+            font-size: 30vh;
+            text-align: center;
+            letter-spacing: 20px;
+            user-select: none;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            max-width: 100%;
+            overflow: hidden;
+            padding: 0 20px;
+            transition: font-size 0.3s ease;
+        }
+        
+        .correct {
+            color: #4CAF50;
+        }
+        
+        #game-over {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100%;
+        }
+        
+        #final-score {
+            font-size: 30vh;
+            color: #333;
+            margin-bottom: 30px;
+            font-family: 'Georgia', 'Times New Roman', serif;
+        }
+        
+        #play-again, #game-over-leaderboard {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #c0c0c0;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px;
+        }
+        
+        #play-again:hover, #game-over-leaderboard:hover {
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+			background-color: #ffffff;
+			color: #222222;
+			transition: background-color 0.2s linear, color 0.2s linear;
+        }
+        
+        #play-again:focus, #game-over-leaderboard:focus {
+            outline: 3px solid #222222;
+            outline-offset: 2px;
+			background-color: #ffffff;
+			color: #222222;
+			transition: background-color 0.2s linear, color 0.2s linear;
+        }
+        
+        #leaderboard-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        #leaderboard-title {
+            font-size: 2.5rem;
+            color: #333;
+            margin: 50px 0 20px 0;
+            text-align: center;
+            font-family: 'Georgia', 'Times New Roman', serif;
+        }
+        
+        .top-50-label {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1.2rem;
+            color: #222222;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        #leaderboard-container {
+            width: 90%;
+            max-width: 800px;
+            max-height: 50vh;
+            overflow-y: auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            background: white;
+            margin-bottom: 30px;
+        }
+        
+        #leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        #leaderboard-table th, #leaderboard-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        #leaderboard-table th {
+            background-color: #d0d0d0;
+            color: #222222;
+            position: sticky;
+            top: 0;
+            font-size: 0.9rem;
+        }
+        
+        #leaderboard-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .rank-cell {
+            font-weight: bold;
+            color: #555;
+            width: 60px;
+        }
+        
+        .difficulty-cell {
+            width: 100px;
+            font-weight: bold;
+        }
+        
+        .difficulty-easy {
+            color: #4CAF50;
+        }
+        
+        .difficulty-medium {
+            color: #FF9800;
+        }
+        
+        .difficulty-hard {
+            color: #F44336;
+        }
+        
+        #back-button {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #c0c0c0;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+        
+        #back-button:hover {
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+			background-color: #ffffff;
+			color: #222222;
+			transition: background-color 0.2s linear; color 0.2s linear;
+        }
+        
+        #leaderboard-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        #leaderboard-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        #leaderboard-container::-webkit-scrollbar-thumb {
+            background: #c0c0c0;
+            border-radius: 10px;
+        }
+        
+        #leaderboard-container::-webkit-scrollbar-thumb:hover {
+            background: #6cb8d6;
+        }
+        
+        .difficulty-info {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1rem;
+            color: #666;
+            margin-top: 5px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="start-screen">
+        <input type="text" id="username-input" placeholder="Enter user name" maxlength="16">
+        
+        <select id="difficulty-select">
+            <option value="easy">Easy Mode</option>
+            <option value="medium">Medium Mode</option>
+            <option value="hard">Difficult Mode</option>
+        </select>
+        <div class="difficulty-info" id="difficulty-info">
+            Time: 400ms for each letter + 1000ms
+        </div>
+        
+        <button id="start-button">Start</button>
+        <button id="leaderboard-button">Leaderboard</button>
+    </div>
+    
+    <div id="game-screen">
+        <div id="timer-bar"></div>
+        <div id="letters-container"></div>
+    </div>
+    
+    <div id="game-over">
+        <div id="final-score"></div>
+        <button id="play-again">New Game</button>
+        <button id="game-over-leaderboard">Leaderboard</button>
+    </div>
+    
+    <div id="leaderboard-screen">
+        <h2 id="leaderboard-title">LEADERBOARD</h2>
+        <div class="top-50-label">TOP 50</div>
+        
+        <div id="leaderboard-container">
+            <table id="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>User</th>
+                        <th>Mode</th>
+                        <th>Score</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                </tbody>
+            </table>
+        </div>
+        
+        <button id="back-button">Back to Menu</button>
+    </div>
+
+    <script>
+	
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const gameOverScreen = document.getElementById('game-over');
+        const leaderboardScreen = document.getElementById('leaderboard-screen');
+        const startButton = document.getElementById('start-button');
+        const leaderboardButton = document.getElementById('leaderboard-button');
+        const gameOverLeaderboardButton = document.getElementById('game-over-leaderboard');
+        const playAgainButton = document.getElementById('play-again');
+        const backButton = document.getElementById('back-button');
+        const usernameInput = document.getElementById('username-input');
+        const difficultySelect = document.getElementById('difficulty-select');
+        const difficultyInfo = document.getElementById('difficulty-info');
+        const lettersContainer = document.getElementById('letters-container');
+        const timerBar = document.getElementById('timer-bar');
+        const finalScoreElement = document.getElementById('final-score');
+        const leaderboardBody = document.getElementById('leaderboard-body');
+        
+        let sequence = '';
+        let currentIndex = 0;
+        let totalScore = 0;
+        let roundScore = 0;
+        let timer = null;
+        let timeLimit = 0;
+        let timeLeft = 0;
+        let gameActive = false;
+        let roundNumber = 1;
+        let currentUsername = '';
+        let currentDifficulty = 'easy';
+        let leaderboardData = JSON.parse(localStorage.getItem('typingGameLeaderboard')) || [];
+        
+        startButton.addEventListener('click', startGame);
+        leaderboardButton.addEventListener('click', showLeaderboard);
+        gameOverLeaderboardButton.addEventListener('click', showLeaderboard);
+        playAgainButton.addEventListener('click', startGame);
+        backButton.addEventListener('click', backToMenu);
+        
+        difficultySelect.addEventListener('change', function() {
+            currentDifficulty = this.value;
+            updateDifficultyInfo();
+        });
+        
+        function updateDifficultyInfo() {
+            switch(currentDifficulty) {
+                case 'easy':
+                    difficultyInfo.textContent = 'Time: 400ms for each letter + 1000ms';
+                    break;
+                case 'medium':
+                    difficultyInfo.textContent = 'Time: 200ms for each letter + 1000ms';
+                    break;
+                case 'hard':
+                    difficultyInfo.textContent = 'Time: 0ms for each letter + 1000ms';
+                    break;
+            }
+        }
+        
+        startButton.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' || event.key === 'Space') {
+                event.preventDefault();
+                startGame();
+            }
+        });
+        
+        leaderboardButton.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' || event.key === 'Space') {
+                event.preventDefault();
+                showLeaderboard();
+            }
+        });
+        
+        playAgainButton.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' || event.key === 'Space') {
+                event.preventDefault();
+                startGame();
+            }
+        });
+        
+        gameOverLeaderboardButton.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' || event.key === 'Space') {
+                event.preventDefault();
+                showLeaderboard();
+            }
+        });
+        
+        document.addEventListener('keydown', handleKeyPress);
+        
+        updateDifficultyInfo();
+        
+        function startGame() {
+            currentUsername = usernameInput.value.trim();
+            currentDifficulty = difficultySelect.value;
+            
+            if (!currentUsername) {
+                alert('Please enter a user name!');
+                usernameInput.focus();
+                return;
+            }
+            
+            sequence = '';
+            currentIndex = 0;
+            totalScore = 0;
+            roundScore = 0;
+            gameActive = true;
+            roundNumber = 1;
+            
+            startScreen.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            leaderboardScreen.style.display = 'none';
+            
+            gameScreen.style.display = 'flex';
+            
+            nextRound();
+        }
+        
+        function showLeaderboard() {
+
+            startScreen.style.display = 'none';
+            gameScreen.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            
+            leaderboardScreen.style.display = 'flex';
+            
+            updateLeaderboard();
+        }
+        
+        function backToMenu() {
+
+            gameScreen.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            leaderboardScreen.style.display = 'none';
+            
+            startScreen.style.display = 'flex';
+        }
+        
+        function updateLeaderboard() {
+
+            const sortedData = [...leaderboardData]
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 50);
+            
+            leaderboardBody.innerHTML = '';
+            sortedData.forEach((entry, index) => {
+                const row = document.createElement('tr');
+                const difficultyClass = `difficulty-${entry.difficulty}`;
+                const difficultyText = getDifficultyText(entry.difficulty);
+                
+                row.innerHTML = `
+                    <td class="rank-cell">${index + 1}</td>
+                    <td>${entry.username}</td>
+                    <td class="difficulty-cell ${difficultyClass}">${difficultyText}</td>
+                    <td>${entry.score}</td>
+                `;
+                leaderboardBody.appendChild(row);
+            });
+        }
+        
+        function getDifficultyText(difficulty) {
+            switch(difficulty) {
+                case 'easy': return 'Facile';
+                case 'medium': return 'Media';
+                case 'hard': return 'Difficile';
+                default: return difficulty;
+            }
+        }
+        
+        function saveScore() {
+            if (totalScore > 0) {
+                leaderboardData.push({
+                    username: currentUsername,
+                    score: totalScore,
+                    difficulty: currentDifficulty,
+                    date: new Date().toISOString()
+                });
+                
+                localStorage.setItem('typingGameLeaderboard', JSON.stringify(leaderboardData));
+            }
+        }
+        
+        function calculateTimeLimit() {
+            const baseTime = 1000;
+            let letterMultiplier = 0;
+            
+            switch(currentDifficulty) {
+                case 'easy':
+                    letterMultiplier = 400;
+                    break;
+                case 'medium':
+                    letterMultiplier = 200;
+                    break;
+                case 'hard':
+                    letterMultiplier = 0;
+                    break;
+            }
+            
+            return baseTime + (letterMultiplier * sequence.length);
+        }
+        
+        function calculateRoundScore() {
+            if (timeLeft >= 0) {
+                return Math.min(1000, timeLeft);
+            }
+            return 0;
+        }
+        
+        function adjustFontSize() {
+            const containerWidth = lettersContainer.offsetWidth;
+            const textWidth = sequence.length * 100;
+            
+            if (textWidth > containerWidth * 0.8) {
+
+                const scaleFactor = (containerWidth * 0.8) / textWidth;
+                const newFontSize = Math.max(10, 30 * scaleFactor); 
+                lettersContainer.style.fontSize = `${newFontSize}vh`;
+				
+            } else {
+
+                lettersContainer.style.fontSize = '30vh';
+				
+            }
+        }
+        
+        function nextRound() {
+            if (!gameActive) return;
+            
+            sequence = generateNewSequence(roundNumber);
+            roundNumber++;
+            
+            currentIndex = 0;
+            
+            displaySequence();
+            
+            timeLimit = calculateTimeLimit();
+            timeLeft = timeLimit;
+            
+            updateTimerBar();
+            
+            adjustFontSize();
+            
+            clearInterval(timer);
+            timer = setInterval(updateTimer, 10);
+        }
+        
+        function generateNewSequence(length) {
+            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            let newSequence = '';
+            
+            for (let i = 0; i < length; i++) {
+                newSequence += letters[Math.floor(Math.random() * letters.length)];
+            }
+            
+            return newSequence;
+        }
+        
+        function displaySequence() {
+            let html = '';
+            for (let i = 0; i < sequence.length; i++) {
+                const letterClass = i < currentIndex ? 'correct' : '';
+                html += `<span class="${letterClass}">${sequence[i]}</span>`;
+            }
+            lettersContainer.innerHTML = html;
+        }
+        
+        function updateTimer() {
+            if (!gameActive) return;
+            
+            timeLeft -= 10; 
+            
+            updateTimerBar();
+            
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                endGame();
+            }
+        }
+        
+        function updateTimerBar() {
+            const percentage = (timeLeft / timeLimit) * 100;
+            timerBar.style.width = `${percentage}%`;
+            
+            if (percentage > 50) {
+                timerBar.style.backgroundColor = '#4CAF50';
+            } else if (percentage > 25) {
+                timerBar.style.backgroundColor = '#FFC107';
+            } else {
+                timerBar.style.backgroundColor = '#F44336';
+            }
+        }
+        
+        function handleKeyPress(event) {
+            if (!gameActive) return;
+            
+            if (event.key.length !== 1) return;
+            
+            const pressedKey = event.key.toUpperCase();
+            
+            if (pressedKey === sequence[currentIndex]) {
+
+                currentIndex++;
+                displaySequence();
+                
+                if (currentIndex === sequence.length) {
+                    clearInterval(timer);
+                    roundScore = calculateRoundScore();
+                    totalScore += roundScore;
+                    
+                    setTimeout(nextRound, 800);
+                }
+            } else {
+
+                clearInterval(timer);
+                endGame();
+				
+            }
+        }
+        
+        function endGame() {
+            gameActive = false;
+            clearInterval(timer);
+            
+            saveScore();
+            
+            gameScreen.style.display = 'none';
+            
+            gameOverScreen.style.display = 'flex';
+            finalScoreElement.textContent = totalScore;
+            
+            playAgainButton.focus();
+        }
+		
+    </script>
+</body>
+</html>
